@@ -180,13 +180,19 @@ class ObjectRecognizer(Node):
         self.model = None
         try:
             dir_path = os.path.dirname(os.path.abspath(__file__))
-            model_path = os.path.join(dir_path, 'best.torchscript')
+            candidate_paths = [
+                os.path.join(dir_path, 'best.torchscript'),
+                os.path.join(dir_path, 'best.torchscript.zip'),
+                os.path.join(dir_path, '..', 'best.torchscript'),
+                os.path.join(dir_path, '..', 'best.torchscript.zip')
+            ]
+            model_path = next((p for p in candidate_paths if os.path.exists(p)), candidate_paths[0])
             if os.path.exists(model_path):
                 self.model = torch.jit.load(model_path)
                 self.model.eval()
                 self.get_logger().info(f"Loaded TorchScript model from {model_path}")
             else:
-                self.get_logger().warn(f"Model file not found at {model_path}")
+                self.get_logger().warn(f"Model file not found at {candidate_paths[0]}")
         except Exception as e:
             self.get_logger().error(f"Failed to load TorchScript model: {e}")
 
